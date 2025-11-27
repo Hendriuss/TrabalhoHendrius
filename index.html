@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Livro de Receitas (SPA)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Estilos Customizados para o Novo Layout em Grid -->
+    <style>
+        /* Variáveis de Cores */
+        :root {
+            --primary-red: #cc3333;
+            --secondary-beige: #f5f5dc;
+            --text-dark: #333;
+            --text-light: #666;
+            --bg-light: #f9f9f9;
+        }
+
+        /* Base e Tipografia */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .header {
+            border-bottom: 3px solid var(--primary-red);
+            padding-bottom: 20px !important;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        /* Botão Surpresa */
+        .surprise-button {
+            background-color: var(--primary-red) !important;
+            border-color: var(--primary-red) !important;
+            font-weight: 600;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(204, 51, 51, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .surprise-button:hover {
+            background-color: #a32929 !important;
+            border-color: #a32929 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(204, 51, 51, 0.6);
+        }
+
+        /* Itens da Receita em Grid */
+        .recipe-item {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            height: 100%; /* Garante que todos os cards tenham a mesma altura */
+        }
+        
+        /* Estado Ativo e Hover */
+        .recipe-item:hover, .recipe-item.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(204, 51, 51, 0.2);
+            border: 2px solid var(--primary-red); /* Borda para destaque */
+        }
+
+        .recipe-img {
+            width: 100%;
+            height: 180px; /* Altura fixa para as imagens no card */
+            object-fit: cover;
+            border-radius: 10px 10px 0 0 !important;
+            background-color: #ccc; /* Fallback visual */
+        }
+        
+        .card-body {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .recipe-title {
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .recipe-info {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+        
+        /* Seção de Detalhes Dinâmicos */
+        #recipe-details-view {
+            margin-top: 50px;
+            padding: 30px;
+            background-color: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            min-height: 300px; /* Para evitar CLS */
+        }
+
+        .details-title {
+            color: var(--primary-red);
+            font-weight: 800;
+            border-bottom: 2px solid var(--primary-red);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .details-content h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .details-content ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 767px) {
+            .recipe-img {
+                height: 150px; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="cookbook-container container my-5">
+        
+        <!-- Cabeçalho Principal -->
+        <header class="header text-center pb-3 mb-4">
+            <h1>📜 Receitas Secretas da Vovó</h1>
+            <p class="lead">Clique em um cartão para ver os detalhes completos da receita abaixo.</p>
+        </header>
+        
+        <!-- Botão Modo Surpresa -->
+        <div class="d-grid gap-2 col-10 col-md-6 mx-auto mb-5">
+             <button id="surprise-button" class="btn btn-danger surprise-button">
+                 ✨ Modo Surpresa: Escolha uma receita por mim!
+             </button>
+        </div>
+
+        <!-- Lista de Receitas em Grid -->
+        <section id="recipe-list" class="row row-cols-1 row-cols-md-3 g-4">
+            
+            <!-- Os cards são mantidos, mas simplificados e sem os collapses -->
+            <div class="col" data-recipe-id="1">
+                <div class="card recipe-item">
+                    <img src="https://placehold.co/400x300/cc3333/ffffff?text=Bolo" 
+                         class="card-img-top recipe-img" 
+                         alt="Bolo de Fubá Cremoso"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/cccccc/000000?text=Bolo';">
+                    <div class="card-body">
+                        <h5 class="card-title recipe-title">Bolo de Fubá Cremoso</h5>
+                        <p class="card-text recipe-info">⏱️ 45 min total | Sobremesa</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col" data-recipe-id="2">
+                <div class="card recipe-item">
+                    <img src="https://placehold.co/400x300/8b4513/ffffff?text=Biscoito" 
+                         class="card-img-top recipe-img" 
+                         alt="Biscoito de Nata"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/cccccc/000000?text=Biscoito';">
+                    <div class="card-body">
+                        <h5 class="card-title recipe-title">Biscoito de Nata</h5>
+                        <p class="card-text recipe-info">⏱️ 20 min total | Lanche/Café</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col" data-recipe-id="3">
+                <div class="card recipe-item">
+                    <img src="https://placehold.co/400x300/4c7c3d/ffffff?text=Frango" 
+                         class="card-img-top recipe-img" 
+                         alt="Frango Ensopado da Tia Lúcia"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/cccccc/000000?text=Frango';">
+                    <div class="card-body">
+                        <h5 class="card-title recipe-title">Frango Ensopado da Tia Lúcia</h5>
+                        <p class="card-text recipe-info">⏱️ 60 min total | Prato Principal</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col" data-recipe-id="4">
+                <div class="card recipe-item">
+                    <img src="https://placehold.co/400x300/ffc107/ffffff?text=Torta" 
+                         class="card-img-top recipe-img" 
+                         alt="Torta de Limão Rápida"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/cccccc/000000?text=Torta';">
+                    <div class="card-body">
+                        <h5 class="card-title recipe-title">Torta de Limão Rápida</h5>
+                        <p class="card-text recipe-info">⏱️ 15 min + geladeira | Sobremesa</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col" data-recipe-id="5">
+                <div class="card recipe-item">
+                    <img src="https://placehold.co/400x300/ff6347/ffffff?text=Cuscuz" 
+                         class="card-img-top recipe-img" 
+                         alt="Cuscuz Nordestino Simples"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/cccccc/000000?text=Cuscuz';">
+                    <div class="card-body">
+                        <h5 class="card-title recipe-title">Cuscuz Nordestino Simples</h5>
+                        <p class="card-text recipe-info">⏱️ 20 min total | Lanche/Principal</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SEÇÃO DE DETALHES DINÂMICOS (Nova) -->
+        <section id="recipe-details-view" class="mt-5 p-4 bg-white shadow-lg">
+            <h2 class="details-title text-center">Selecione uma Receita Acima 👆</h2>
+            <div id="details-content" class="text-center text-muted">
+                <p>Clique em qualquer um dos cartões para ver os ingredientes e o modo de preparo aqui!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal para mensagens (substitui alert()) -->
+    <div class="modal fade" id="messageBox" tabindex="-1" aria-labelledby="messageBoxLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="messageBoxLabel">Aviso</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p id="messageContent"></p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS (Necessário para o Modal) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script JavaScript para funcionalidade dinâmica -->
+    <script>
+        // 1. Definição da Estrutura de Dados das Receitas
+        const recipes = {
+            1: {
+                title: "Bolo de Fubá Cremoso",
+                time: "45 min total",
+                category: "Sobremesa",
+                image: "https://placehold.co/400x300/cc3333/ffffff?text=Bolo",
+                ingredients: [
+                    "1 xícara de fubá",
+                    "1 xícara de farinha de trigo",
+                    "2 xícaras de açúcar",
+                    "3 ovos",
+                    "1 copo de leite",
+                    "1 colher de sopa de fermento"
+                ],
+                prep: "Bata todos os ingredientes no liquidificador, exceto o fermento. Adicione o fermento por último. Despeje em forma untada e asse por 40 minutos em forno médio. Simples assim!"
+            },
+            2: {
+                title: "Biscoito de Nata",
+                time: "20 min total",
+                category: "Lanche/Café",
+                image: "https://placehold.co/400x300/8b4513/ffffff?text=Biscoito",
+                ingredients: [
+                    "500g de Nata fresca",
+                    "1 xícara de açúcar",
+                    "Farinha de trigo até dar ponto (cerca de 500g)"
+                ],
+                prep: "Misture a nata e o açúcar. Adicione a farinha aos poucos até a massa desgrudar das mãos. Faça bolinhas, achate com o garfo e asse em forno pré-aquecido até dourar levemente."
+            },
+            3: {
+                title: "Frango Ensopado da Tia Lúcia",
+                time: "60 min total",
+                category: "Prato Principal",
+                image: "https://placehold.co/400x300/4c7c3d/ffffff?text=Frango",
+                ingredients: [
+                    "1kg de coxa/sobrecoxa de frango",
+                    "Alho, cebola, e temperos a gosto",
+                    "1 tomate picado",
+                    "Batatas cortadas"
+                ],
+                prep: "Tempere o frango e doure no óleo. Adicione a cebola e o alho. Coloque o tomate e um pouco de água para cozinhar. Adicione as batatas e deixe ferver até o frango estar macio e o caldo grosso."
+            },
+            4: {
+                title: "Torta de Limão Rápida",
+                time: "15 min + geladeira",
+                category: "Sobremesa",
+                image: "https://placehold.co/400x300/ffc107/ffffff?text=Torta",
+                ingredients: [
+                    "1 pacote de biscoito Maizena ou Maria",
+                    "1/2 xícara de manteiga derretida",
+                    "1 lata de leite condensado",
+                    "1 lata de creme de leite",
+                    "Suco de 3 limões grandes"
+                ],
+                prep: "Triture os biscoitos e misture com a manteiga, forrando o fundo de uma forma. Bata no liquidificador o leite condensado, o creme de leite e o suco de limão. Despeje sobre a base de biscoito e leve para gelar por pelo menos 3 horas."
+            },
+            5: {
+                title: "Cuscuz Nordestino Simples",
+                time: "20 min total",
+                category: "Lanche/Principal",
+                image: "https://placehold.co/400x300/ff6347/ffffff?text=Cuscuz",
+                ingredients: [
+                    "1 xícara de flocão de milho",
+                    "1/2 xícara de água",
+                    "Sal a gosto"
+                ],
+                prep: "Misture o flocão, a água e o sal. Deixe hidratar por 10 minutos. Coloque a mistura na cuscuzeira e cozinhe no vapor por cerca de 10 minutos. Sirva quente com manteiga!"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const recipeList = document.getElementById('recipe-list');
+            const detailsViewTitle = document.querySelector('#recipe-details-view .details-title');
+            const detailsContent = document.getElementById('details-content');
+            const surpriseButton = document.getElementById('surprise-button');
+            
+            // Instância do Modal para controle
+            const messageModal = new bootstrap.Modal(document.getElementById('messageBox'));
+            const messageContent = document.getElementById('messageContent');
+            
+            // Função para exibir o modal de mensagem (substituindo alert())
+            function showMessage(title, content) {
+                document.getElementById('messageBoxLabel').textContent = title;
+                messageContent.innerHTML = content;
+                messageModal.show();
+            }
+
+            // Função que renderiza os detalhes da receita na seção dedicada
+            function renderRecipeDetails(id) {
+                const recipe = recipes[id];
+                if (!recipe) return;
+
+                // 1. Atualizar o Título da Seção
+                detailsViewTitle.textContent = recipe.title;
+
+                // 2. Montar a lista de ingredientes
+                const ingredientsHtml = `
+                    <h4>📝 Ingredientes (${recipe.category} | ${recipe.time})</h4>
+                    <ul>
+                        ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                    </ul>
+                `;
+
+                // 3. Montar o modo de preparo
+                const prepHtml = `
+                    <h4>👩‍🍳 Modo de Preparo</h4>
+                    <p>${recipe.prep}</p>
+                `;
+
+                // 4. Inserir no conteúdo
+                detailsContent.innerHTML = ingredientsHtml + prepHtml;
+
+                // 5. Destacar o card ativo
+                document.querySelectorAll('.recipe-item').forEach(item => {
+                    item.classList.remove('active');
+                    const parentCol = item.closest('.col');
+                    if (parentCol && parseInt(parentCol.getAttribute('data-recipe-id')) === id) {
+                        item.classList.add('active');
+                    }
+                });
+
+                // 6. Rolar para a seção de detalhes
+                document.getElementById('recipe-details-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // 7. Lógica de Clique nos Cards
+            recipeList.querySelectorAll('[data-recipe-id]').forEach(wrapper => {
+                const recipeCard = wrapper.querySelector('.recipe-item');
+                const id = parseInt(wrapper.getAttribute('data-recipe-id'));
+                
+                recipeCard.addEventListener('click', () => {
+                    renderRecipeDetails(id);
+                });
+            });
+
+            // 8. Lógica do Modo Surpresa
+            surpriseButton.addEventListener('click', () => {
+                const ids = Object.keys(recipes);
+                if (ids.length === 0) {
+                    showMessage('Ops!', 'Não há receitas para escolher!');
+                    return;
+                }
+
+                // Escolhe um ID de receita aleatório
+                const randomIndex = Math.floor(Math.random() * ids.length);
+                const randomId = parseInt(ids[randomIndex]);
+                
+                // Renderiza a receita escolhida
+                renderRecipeDetails(randomId);
+
+                // Mostra a mensagem
+                showMessage('🎉 Receita Surpresa!', `Sua receita escolhida foi: <strong>${recipes[randomId].title}</strong>!`);
+            });
+        });
+    </script>
+</body>
+</html>

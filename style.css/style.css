@@ -1,0 +1,120 @@
+/* Importação de fontes para um toque "caseiro" ou "manuscrito" */
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Kalam:wght@300;400;700&display=swap');
+
+:root {
+    --paper-color: #fff8e1; /* Cor de papel amarelado/envelhecido */
+    --line-color: #a0a0a0;   /* Cor de linhas do caderno */
+    --ink-color: #3e2723;    /* Cor de tinta (marrom escuro) */
+    --accent-color: #c62828; /* Cor de destaque (vermelho ou vinho) */
+}
+
+body {
+    background-color: #f5f5f5;
+    font-family: 'Kalam', cursive, sans-serif;
+    color: var(--ink-color);
+    padding-top: 20px;
+}
+
+.cookbook-container {
+    background-color: var(--paper-color);
+    border: 3px solid var(--ink-color);
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 1; 
+}
+
+/* Efeito de linhas de caderno no fundo */
+.cookbook-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 28px,
+        var(--line-color) 29px
+    );
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5em;
+    color: var(--accent-color);
+}
+
+.header p {
+    font-style: italic;
+    font-size: 1.1em;
+    color: var(--ink-color);
+    border-bottom: 2px dashed var(--accent-color);
+}
+
+/* --- Estilização do Card (Lista) --- */
+.recipe-item {
+    border: 2px dashed var(--line-color);
+    background-color: #ffffe0; 
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.recipe-item:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.recipe-img {
+    height: 100%;
+    object-fit: cover;
+    border-right: 1px solid var(--line-color);
+}
+
+.recipe-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8em;
+    color: var(--accent-color);
+    margin: 0;
+}
+
+/* --- Estilo dos Detalhes Colapsáveis --- */
+.recipe-details-container {
+    /* Ajusta a margem para ficar grudado no card superior */
+    margin-top: -10px; 
+    border-top: none; 
+    padding-top: 0;
+}
+
+.details-body {
+    background-color: #fffffa; /* Fundo mais claro para os detalhes */
+    border: 1px solid var(--line-color);
+    border-radius: 0 0 5px 5px !important;
+    padding-top: 20px;
+}
+
+.details-body h4 {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    color: var(--ink-color);
+    border-bottom: 1px dashed var(--line-color);
+    padding-bottom: 5px;
+    margin-top: 15px;
+    font-size: 1.2em;
+}
+
+/* --- Estilo de Destaque (Sorteio) --- */
+.recipe-item.highlight {
+    border: 3px solid var(--accent-color) !important;
+    box-shadow: 0 0 15px var(--accent-color);
+    animation: pulse 1.5s ease-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.005); }
+    100% { transform: scale(1); }
+}
